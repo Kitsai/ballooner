@@ -23,3 +23,6 @@ pub const DEFAULT_AUTHOR: &str = "Ballooner";
 /// COMMANDS
 pub const PYTHON_INTERPRETER: &str = "python3";
 pub const CPP_COMPILER: &str = "g++";
+
+/// FLAGS
+pub const CREATE_NO_WINDOW: u32 = 0x0800_0000;

@@ -6,6 +6,8 @@ use std::{
 
 use tokio::sync::Semaphore;
 
+#[cfg(windows)]
+use crate::constants::CREATE_NO_WINDOW;
 use crate::util::num_cpus;
 
 use super::*;
@@ -38,7 +40,11 @@ impl Runner for SimpleRunner {
             .await
             .map_err(|err| ExecutionError::OTHER(err.to_string()))?;
 
-        log::debug!("[runner] command={:?} args={:?}", request.command, request.args);
+        log::debug!(
+            "[runner] command={:?} args={:?}",
+            request.command,
+            request.args
+        );
 
         let mut command = tokio::process::Command::new(request.command);
         command
@@ -47,6 +53,9 @@ impl Runner for SimpleRunner {
             .stdin(Stdio::piped())
             .stderr(Stdio::piped())
             .kill_on_drop(true);
+
+        #[cfg(windows)]
+        command.creation_flags(CREATE_NO_WINDOW);
 
         if let Some(cwd) = &request.cwd {
             command.current_dir(cwd);
@@ -195,7 +204,10 @@ mod tests {
         runner.execute(request).await.expect("Execution failed");
 
         let marker = dir.path().join("marker.txt");
-        assert!(marker.exists(), "expected marker.txt to be written inside cwd");
+        assert!(
+            marker.exists(),
+            "expected marker.txt to be written inside cwd"
+        );
         let content = std::fs::read_to_string(marker).expect("failed to read marker.txt");
         assert!(content.contains("hi"));
     }
